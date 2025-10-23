@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Aulas y Secciones</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+
+    <style>
+        /* === Fondo general === */
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+            font-family: 'Segoe UI', sans-serif;
+            color: #1e293b;
+            padding: 2rem;
+        }
+
+        /* === Encabezado y títulos === */
+        h2 {
+            color: #000;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        h5 {
+            font-weight: 600;
+        }
+
+        /* === Botones principales === */
+        .btn-success {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            border: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-outline-secondary {
+            color: #fff;
+            border-color: rgba(255,255,255,0.6);
+            transition: all 0.3s;
+        }
+
+        .btn-outline-secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* === Tarjetas de tabla === */
+        .table-card {
+            background: rgba(255,255,255,0.85);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* === Tablas === */
+        .table th {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: #fff;
+            text-align: center;
+        }
+
+        .table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .badge.bg-primary { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+        .badge.bg-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
+
+        /* === Calendario === */
+        #calendario {
+            max-width: 100%;
+            margin-top: 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .filter-select {
+            width: 250px;
+        }
+
+        /* === Animaciones personalizadas === */
+        .animate-card {
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+    </style>
+</head>
+<body>
+<div class="container animate__animated animate__fadeIn">
+
+    <!-- Header y botón volver -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Aulas y Secciones</h2>
+        <a th:href="@{'/dashboard/' + ${session.rol.toLowerCase()}}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Volver
+        </a>
+    </div>
+
+    <!-- Botones de acciones -->
+    <div class="mb-3">
+        <form th:action="@{/aulas-secciones/asignar}" method="post" class="d-inline">
+            <button class="btn btn-success me-2 mb-2">⚡ Asignar Aulas</button>
+        </form>
+        <form th:action="@{/horarios/asignar}" method="post" class="d-inline">
+            <button class="btn btn-success me-2 mb-2">⏰ Asignar Horarios</button>
+        </form>
+        <form th:action="@{/asignarprofesor/asignar}" method="post" class="d-inline">
+            <button class="btn btn-success mb-2">👨‍🏫 Asignar Profesores</button>
+        </form>
+    </div>
+
+    <!-- Mensaje -->
+    <div th:if="${mensaje}" class="alert alert-info animate-card">
+        <i class="bi bi-info-circle"></i> <span th:text="${mensaje}"></span>
+    </div>
+
+    <!-- Tabla Secciones -->
+    <div class="table-card animate-card">
+        <h5 class="mb-3 text-primary fw-bold"><i class="bi bi-grid-1x2"></i> Secciones</h5>
+        <table class="table table-bordered table-hover align-middle">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Sección</th>
+                <th>Aula</th>
+                <th>Capacidad Aula</th>
+                <th>Total</th>
+                <th>Hombres</th>
+                <th>Mujeres</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="seccion : ${secciones}">
+                <td th:text="${seccion.id}"></td>
+                <td th:text="${seccion.nombre}"></td>
+                <td th:text="${seccion.aula != null ? seccion.aula.codigo : 'No asignada'}"></td>
+                <td th:text="${seccion.aula != null ? seccion.aula.capacidad : '-'}"></td>
+                <td th:text="${seccion.cantidadAlumnos}"></td>
+                <td><span class="badge bg-primary" th:text="${seccion.cantidadHombres}"></span></td>
+                <td><span class="badge bg-danger" th:text="${seccion.cantidadMujeres}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Tabla Profesores Asignados -->
+    <div class="table-card animate-card" th:if="${profesoresAsignados}">
+        <h5 class="mb-3 text-warning fw-bold"><i class="bi bi-person-badge"></i> Profesores Asignados</h5>
+        <table id="tablaProfesores" class="table table-bordered table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Profesor</th><th>Curso</th><th>Sección</th><th>Horario</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="asig : ${profesoresAsignados}">
+                <td th:text="${asig.profesor?.nombre ?: 'Sin asignar'}"></td>
+                <td th:text="${asig.curso.nombre}"></td>
+                <td th:text="${asig.seccion.nombre}"></td>
+                <td th:text="${asig.horario != null ? asig.horario.rango : '07:00-08:00'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Calendario -->
+    <div class="table-card animate__animated animate__fadeInUp animate__delay-1s" th:if="${profesoresAsignados}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="text-primary fw-bold mb-0"><i class="bi bi-calendar-week"></i> Calendario de Asignaciones</h5>
+            <select id="filtroSeccion" class="form-select filter-select">
+                <option value="todas">Todas las secciones</option>
+                <option th:each="s : ${secciones}" th:value="${s.nombre}" th:text="${s.nombre}"></option>
+            </select>
+        </div>
+        <div id="calendario"></div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const asignaciones = [];
+        document.querySelectorAll("#tablaProfesores tbody tr").forEach(row => {
+            asignaciones.push({
+                profesor: row.cells[0]?.innerText.trim(),
+                curso: row.cells[1]?.innerText.trim(),
+                seccion: row.cells[2]?.innerText.trim(),
+                horario: row.cells[3]?.innerText.trim()
+            });
+        });
+
+        function convertirHora(horaTexto) {
+            if (!horaTexto) return "00:00";
+            const match = horaTexto.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+            if (!match) return "00:00";
+            let horas = parseInt(match[1]);
+            let minutos = match[2] ? parseInt(match[2]) : 0;
+            const periodo = match[3] ? match[3].toLowerCase() : "";
+            if (periodo === "pm" && horas < 12) horas += 12;
+            if (periodo === "am" && horas === 12) horas = 0;
+            return `${horas.toString().padStart(2, "0")}:${minutos.toString().padStart(2, "0")}`;
+        }
+
+        function generarEventos(seccionFiltro = "todas") {
+            const colores = { A: "#93c5fd", B: "#a5f3fc", C: "#fef08a", D: "#fca5a5", E: "#c4b5fd" };
+            return asignaciones
+                .filter(a => seccionFiltro === "todas" || a.seccion === seccionFiltro)
+                .map(a => {
+                    const [inicioTxt, finTxt] = a.horario.split("-");
+                    const startHour = convertirHora(inicioTxt);
+                    const endHour = convertirHora(finTxt);
+                    const colorFondo = colores[a.seccion] || "#d1fae5";
+                    return {
+                        title: `${a.curso}\n${a.profesor}\nSec ${a.seccion}`,
+                        start: `2025-10-18T${startHour}:00`,
+                        end: `2025-10-18T${endHour}:00`,
+                        backgroundColor: colorFondo,
+                        borderColor: "#3b82f6",
+                        textColor: "#000",
+                        allDay: false
+                    };
+                });
+        }
+
+        const calendarEl = document.getElementById("calendario");
+        const filtroSeccion = document.getElementById("filtroSeccion");
+
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: "timeGridDay",
+            initialDate: "2025-10-18",
+            hiddenDays: [0,1,2,3,4,5],
+            headerToolbar: { left: "", center: "title", right: "" },
+            slotMinTime: "06:00:00",
+            slotMaxTime: "20:00:00",
+            allDaySlot: false,
+            height: "auto",
+            events: generarEventos(),
+            eventOverlap: false,
+            eventMinHeight: 40,
+            slotEventOverlap: false,
+            expandRows: true,
+            eventDidMount: function(info) {
+                info.el.style.textAlign = "center";
+                info.el.style.whiteSpace = "pre-line";
+                info.el.style.fontSize = "14px";
+                info.el.style.fontWeight = "600";
+                info.el.style.borderRadius = "8px";
+                info.el.style.padding = "5px";
+                info.el.style.margin = "3px 2px";
+                info.el.style.display = "flex";
+                info.el.style.alignItems = "center";
+                info.el.style.justifyContent = "center";
+                info.el.style.boxShadow = "0 2px 6px rgba(0,0,0,0.15)";
+            }
+        });
+
+        calendar.render();
+
+        filtroSeccion.addEventListener("change", function() {
+            const seleccion = this.value;
+            const nuevosEventos = generarEventos(seleccion);
+            calendar.removeAllEvents();
+            calendar.addEventSource(nuevosEventos);
+        });
+    });
+</script>
+</body>
+</html>

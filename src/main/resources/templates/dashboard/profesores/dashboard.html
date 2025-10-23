@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Profesor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        h2 { font-weight: 700; }
+        .card-hover { transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+        .card-calendar { background-color: #fff; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card-calendar:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0,0,0,0.15); }
+        .course-header { font-size: 1rem; font-weight: 600; }
+        .empty-message { font-style: italic; color: #6c757d; }
+    </style>
+</head>
+<body class="p-4">
+<div class="container">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 th:text="'Bienvenido, ' + ${profesor.nombre + ' ' + profesor.apellido}"></h2>
+        <a th:href="@{'/dashboard/' + ${session.rol.toLowerCase()}}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> ⬅️ Volver al Dashboard
+        </a>
+    </div>
+
+    <!-- Cursos -->
+    <h4 class="mb-3">📅 Tus cursos y horarios</h4>
+
+    <div th:if="${#lists.isEmpty(cursos)}" class="alert alert-info mt-3">
+        No tienes cursos asignados.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(cursos)}" class="row">
+        <div th:each="ch : ${cursos}" class="col-md-6 col-lg-4">
+            <div class="card-calendar card-hover">
+                <div class="course-header">
+                    <i class="bi bi-journal-bookmark"></i>
+                    <span th:text="${ch.curso.nombre + ' - ' + ch.seccion.nombre}"></span>
+                </div>
+                <p class="mb-1"><i class="bi bi-clock"></i> <span th:text="${ch.horario.rango}"></span></p>
+
+                <!-- Botón para abrir modal -->
+                <button type="button" class="btn btn-sm btn-primary mt-2"
+                        data-bs-toggle="modal" th:data-bs-target="'#modalAlumnos-' + ${ch.id}">
+                    Ver Alumnos
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALES FUERA DEL CONTAINER -->
+<div th:each="ch : ${cursos}">
+    <div class="modal fade" th:id="'modalAlumnos-' + ${ch.id}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" th:text="'Alumnos - ' + ${ch.curso.nombre + ' (' + ch.seccion.nombre + ')'}"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Correo</th>
+                            <th>Edad</th>
+                            <th>Carrera</th>
+                            <th>Sexo</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="alumno : ${ch.seccion.alumnos}">
+                            <td th:text="${alumno.nombre}"></td>
+                            <td th:text="${alumno.apellido}"></td>
+                            <td th:text="${alumno.correo}"></td>
+                            <td th:text="${alumno.edad}"></td>
+                            <td th:text="${alumno.carrera}"></td>
+                            <td th:text="${alumno.sexo}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ch.seccion.alumnos)}">
+                            <td colspan="5" class="text-center empty-message">No hay alumnos asignados</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
+
+
+
